@@ -1,0 +1,30 @@
+name: Custom Launcher CI
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up Java Development Kit (JDK)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Setup Android SDK Environment
+        uses: android-actions/setup-android@v3
+
+      - name: Run Build System
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Export Compiled Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CustomLauncherAPK
+          path: app/build/outputs/apk/debug/app-debug.apk
